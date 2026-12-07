@@ -264,4 +264,4 @@ pnpm tauri build
 
 ## License
 
-MIT
+[MIT](LICENSE)
