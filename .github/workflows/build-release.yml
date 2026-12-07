@@ -852,3 +852,29 @@ jobs:
           files: |
             dybur-update.json
             dybur-update-v2.json
+
+  refresh-website:
+    name: Rebuild dybur.com
+    runs-on: ubuntu-latest
+    # After the manifests, so every release asset is in place when the site
+    # build reads the latest release for its version label and file sizes.
+    needs: [publish-update-manifest]
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    permissions: {}
+
+    steps:
+      - name: Start the website deploy workflow
+        shell: bash
+        env:
+          # Fine-grained token limited to oshtz/dybur-web with "Actions: Read
+          # and write". The default GITHUB_TOKEN cannot reach another repository.
+          GH_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
+        run: |
+          if [[ -z "${GH_TOKEN}" ]]; then
+            echo "::warning::SITE_DEPLOY_TOKEN is not set, so dybur.com keeps showing the previous version until its next deploy."
+            exit 0
+          fi
+          gh api --method POST \
+            repos/oshtz/dybur-web/actions/workflows/deploy.yml/dispatches \
+            -f ref=main
+          echo "Started the dybur-web deploy workflow."

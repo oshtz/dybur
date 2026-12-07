@@ -70,6 +70,13 @@ Then install/run and check:
 
 ## Landing Page Checks
 
+The release workflow's last job, `refresh-website`, starts the landing repo's
+deploy workflow so the page picks up the new version label and file sizes. It
+needs the `SITE_DEPLOY_TOKEN` secret: a fine-grained personal access token
+limited to `oshtz/dybur-web` with "Actions: Read and write". Without the secret
+the job only logs a warning; rebuild by hand with
+`gh workflow run deploy.yml --repo oshtz/dybur-web --ref main`.
+
 Run from the landing repo:
 
 ```sh
@@ -80,7 +87,7 @@ pnpm verify:downloads
 After the Cloudflare DNS record exists, also run:
 
 ```sh
-pnpm verify:site -- --require-www
+pnpm verify:site --require-www
 ```
 
 `www.dybur.com` should be a proxied CNAME to `dybur-web.pages.dev` and should
